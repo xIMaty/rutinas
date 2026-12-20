@@ -2,7 +2,7 @@
 -- Pégalo en Supabase → SQL Editor → New query → Run.
 create table if not exists public.items (
   user_id    uuid        not null default auth.uid() references auth.users(id) on delete cascade,
-  kind       text        not null check (kind in ('routines','logs','custom','notes')),
+  kind       text        not null check (kind in ('routines','logs','custom','notes','body','settings')),
   id         text        not null,
   data       jsonb       not null default '{}'::jsonb,
   deleted    boolean     not null default false,
@@ -23,3 +23,8 @@ create policy "editar mis datos" on public.items for update to authenticated usi
 create policy "borrar mis datos" on public.items for delete to authenticated using ((select auth.uid()) = user_id);
 
 grant select, insert, update, delete on public.items to authenticated;
+
+-- Actualización (dic 2026): si ya habías creado la tabla, corre solo estas dos líneas
+-- para permitir peso corporal, medidas y ajustes.
+alter table public.items drop constraint if exists items_kind_check;
+alter table public.items add constraint items_kind_check check (kind in ('routines','logs','custom','notes','body','settings'));

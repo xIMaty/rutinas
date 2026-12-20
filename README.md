@@ -1,4 +1,4 @@
-# Rutinas de gimnasio (versión propia, con datos en la nube)
+# Gym Tracker
 
 App web instalable en el iPhone. Los datos se guardan en tu propio proyecto de **Supabase** (gratis) y además quedan copiados en el teléfono, así funciona sin señal en el gimnasio y se sincroniza cuando vuelve la conexión.
 
