@@ -199,7 +199,7 @@ e:["Enderezar el torso para subir la barra.","Redondear la espalda.","No apoyar 
 {id:"Dumbbell_Deadlift",img:"Stiff-Legged_Dumbbell_Deadlift",en:"Deadlift (Dumbbell)",n:"Peso muerto con mancuernas",g:"Piernas",eq:"Mancuernas",m:"Glúteos, isquiotibiales, espalda baja",
 s:["Párate con una mancuerna en cada mano frente a los muslos, pies al ancho de cadera.","Lleva la cadera hacia atrás y flexiona las rodillas, bajando las mancuernas pegadas a las piernas.","Baja hasta media canilla con la espalda recta y el pecho arriba.","Sube empujando el piso y extendiendo la cadera, apretando los glúteos arriba."],
 e:["Redondear la espalda.","Alejar las mancuernas del cuerpo.","Tirar con los brazos."],yt:"peso muerto con mancuernas técnica"},
-{id:"Wide_Grip_Seated_Cable_Row",img:"Seated_Cable_Rows",en:"Seated Cable Row - Wide Grip",n:"Remo sentado en polea con agarre ancho",g:"Espalda",eq:"Polea",m:"Espalda alta, hombro posterior, dorsales",
-s:["Engancha una barra larga y tómala con las manos más abiertas que los hombros.","Siéntate con los pies apoyados, las rodillas apenas flexionadas y la espalda recta.","Tira la barra hacia la parte baja del pecho, llevando los codos hacia afuera y atrás.","Junta los omóplatos un segundo y vuelve lento hasta extender los brazos."],
-e:["Balancear el torso.","Encoger los hombros.","Tirar solo con los brazos."],yt:"remo sentado en polea agarre ancho técnica"}
+{id:"Neutral_Grip_Seated_Cable_Row",img:"Seated_Cable_Rows",en:"Seated Cable Row - V Grip (Cable)",n:"Remo sentado en polea con agarre neutro",g:"Espalda",eq:"Polea",m:"Espalda media, dorsales, bíceps",
+s:["Engancha el maneral en V (agarre neutro, palmas enfrentadas) en la polea baja.","Siéntate con los pies apoyados, las rodillas apenas flexionadas y la espalda recta.","Tira el maneral hacia el abdomen llevando los codos pegados al cuerpo y hacia atrás.","Junta los omóplatos un segundo y vuelve lento hasta extender los brazos, sin encorvar la espalda."],
+e:["Balancear el torso hacia atrás y adelante.","Encoger los hombros.","Abrir los codos."],yt:"remo sentado en polea agarre neutro técnica"}
 ];
