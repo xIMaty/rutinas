@@ -328,8 +328,8 @@ function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());con
 /* ---------- piezas ---------- */
 const initials=n=>esc((n||'?').split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase());
 function demo(ex,cls=''){
-  if(ex.id&&!ex.custom&&LIB.some(e=>e.id===ex.id))
-    return `<div class="demo ${cls}"><img src="img/${ex.id}_0.jpg" alt="" loading="lazy"><img class="b" src="img/${ex.id}_1.jpg" alt="" loading="lazy"></div>`;
+  const L=ex.id&&!ex.custom&&LIB.find(e=>e.id===ex.id);
+  if(L){const im=L.img||L.id;return `<div class="demo ${cls}"><img src="img/${im}_0.jpg" alt="" loading="lazy"><img class="b" src="img/${im}_1.jpg" alt="" loading="lazy"></div>`}
   return `<div class="demo ${cls}"><div class="ph">${initials(ex.n)}</div></div>`;
 }
 const fmtDate=ts=>new Date(ts).toLocaleDateString('es-AR',{weekday:'short',day:'numeric',month:'short'});
@@ -543,7 +543,7 @@ function infoSheet(id){
   const vurl=e.video&&/^https:\/\//.test(e.video)?e.video:'https://www.youtube.com/results?search_query='+encodeURIComponent(e.yt||e.n+' técnica');
   const lib=LIB.some(x=>x.id===e.id);
   return sheet(e.n,`${demo(e)}
-  ${lib?`<div class="frames"><figure><img src="img/${e.id}_0.jpg" alt="Posición inicial"><figcaption>Inicio</figcaption></figure><figure><img src="img/${e.id}_1.jpg" alt="Posición final"><figcaption>Final</figcaption></figure></div>`:''}
+  ${lib?`<div class="frames"><figure><img src="img/${e.img||e.id}_0.jpg" alt="Posición inicial"><figcaption>Inicio</figcaption></figure><figure><img src="img/${e.img||e.id}_1.jpg" alt="Posición final"><figcaption>Final</figcaption></figure></div>`:''}
   <div style="margin:12px 0 4px"><span class="tag">${esc(e.g)}</span>${e.eq?`<span class="tag">${esc(e.eq)}</span>`:''}</div>
   ${e.m?`<p class="muted" style="margin:0 0 8px">Trabaja: ${esc(e.m)}</p>`:''}
   <a class="btn alt" href="${esc(vurl)}" target="_blank" rel="noopener">${e.video?'Ver video':'Ver videos en YouTube'}</a>
