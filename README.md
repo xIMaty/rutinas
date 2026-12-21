@@ -40,3 +40,8 @@ Cuando cambies archivos, sube el número de `VERSION` en `sw.js` (por ejemplo `r
 
 ## Nota sobre el plan gratis
 Supabase pausa los proyectos gratis que pasan una semana sin uso. Si pasa, se reactiva desde su panel y no se pierden datos.
+
+## Créditos
+
+- Imágenes de ejercicios: [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (dominio público).
+- Silueta y mapa muscular (`body.js`): [react-native-body-highlighter](https://github.com/HichamELBSI/react-native-body-highlighter), licencia MIT, (c) 2022 ELABBASSI Hicham.
