@@ -201,5 +201,11 @@ s:["Párate con una mancuerna en cada mano frente a los muslos, pies al ancho de
 e:["Redondear la espalda.","Alejar las mancuernas del cuerpo.","Tirar con los brazos."],yt:"peso muerto con mancuernas técnica"},
 {id:"Neutral_Grip_Seated_Cable_Row",img:"Seated_Cable_Rows",en:"Seated Cable Row - V Grip (Cable)",n:"Remo sentado en polea con agarre neutro",g:"Espalda",eq:"Polea",m:"Espalda media, dorsales, bíceps",
 s:["Engancha el maneral en V (agarre neutro, palmas enfrentadas) en la polea baja.","Siéntate con los pies apoyados, las rodillas apenas flexionadas y la espalda recta.","Tira el maneral hacia el abdomen llevando los codos pegados al cuerpo y hacia atrás.","Junta los omóplatos un segundo y vuelve lento hasta extender los brazos, sin encorvar la espalda."],
-e:["Balancear el torso hacia atrás y adelante.","Encoger los hombros.","Abrir los codos."],yt:"remo sentado en polea agarre neutro técnica"}
+e:["Balancear el torso hacia atrás y adelante.","Encoger los hombros.","Abrir los codos."],yt:"remo sentado en polea agarre neutro técnica"},
+{id:"Decline_Crunch",en:"Decline Crunch",n:"Abdominal corto en banco declinado",g:"Core",eq:"Banco declinado",m:"Abdomen",
+s:["Siéntate en el banco declinado y traba los pies bajo los rodillos.","Recuéstate hasta que la espalda baja quede apoyada, con las manos en el pecho o junto a las orejas.","Despega los hombros del banco enrollando el tronco hacia las rodillas, sin subir del todo.","Baja lento hasta que los hombros casi toquen el banco."],
+e:["Tirar del cuello con las manos.","Subir con impulso.","Subir hasta sentarte por completo: se vuelve trabajo de cadera."],yt:"abdominal en banco declinado técnica"},
+{id:"Pendulum_Squat",img:"Hack_Squat",en:"Pendulum Squat (Machine)",n:"Sentadilla péndulo (máquina)",g:"Piernas",eq:"Máquina",m:"Cuádriceps, glúteos",
+s:["Apoya la espalda en el respaldo y los hombros bajo las almohadillas.","Pies al ancho de cadera en el centro de la plataforma.","Destraba la máquina y baja flexionando las rodillas lo más profundo que puedas controlar; la máquina sigue un arco.","Empuja con todo el pie hasta casi extender las piernas, sin bloquear las rodillas."],
+e:["Despegar la espalda del respaldo.","Levantar los talones.","Rebotar abajo."],yt:"sentadilla péndulo máquina técnica"}
 ];
