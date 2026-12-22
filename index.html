@@ -435,6 +435,12 @@ function editor(){
 }
 
 const restOpts=sel=>{const o=[30,45,60,75,90,120,150,180,240,300];if(!o.includes(+sel))o.push(+sel),o.sort((a,b)=>a-b);return o.map(v=>`<option value="${v}" ${+sel===v?'selected':''}>${v<60?v+' s':(v%60?Math.floor(v/60)+' min '+v%60+' s':v/60+' min')}</option>`).join('')};
+/* mueve un ejercicio (o su superserie completa) un lugar arriba o abajo */
+function moveItem(items,i,d){
+  const g=[];items.forEach((it,k)=>{if(k&&items[k-1].ss)g[g.length-1].push(it);else g.push([it])});
+  const a=g.findIndex(x=>x.includes(items[i])),b=a+d;if(b<0||b>=g.length)return;
+  [g[a],g[b]]=[g[b],g[a]];const out=g.flat();out.forEach((it,k)=>{if(k===out.length-1)it.ss=false});items.splice(0,items.length,...out);
+}
 const ssCls=(items,i)=>(items[i].ss?'ssa ':'')+(i>0&&items[i-1].ss?'ssb':'');
 const ssLabel=(items,i)=>(items[i].ss&&!(i>0&&items[i-1].ss))?'<div class="sstag">Superserie</div>':'';
 V.entrenar=()=>{
@@ -451,7 +457,8 @@ V.entrenar=()=>{
    <div class="hint">${last?'Última vez: '+esc(setsText(last.sets)):'Primera vez con este ejercicio'}</div>
    ${it.sug?`<div class="sug ${it.sug.up?'up':''}"><span>${esc(it.sug.text)}</span>${it.sug.up&&!it.sugDone?`<button class="btn alt" data-a="applySug" data-i="${i}">Aplicar</button>`:''}</div>`:''}
    ${notesFor(ex.id).slice(0,2).map(n=>`<div class="note"><span>${esc(fmtWhen(n.ts))}</span>${esc(n.text)}</div>`).join('')}
-   <button class="btn ghost" style="min-height:36px;padding:0" data-a="info" data-ex="${esc(ex.id)}">${I.info.replace('<svg','<svg width="18" height="18"')} Cómo se hace</button></div></div>
+   <button class="btn ghost" style="min-height:36px;padding:0" data-a="info" data-ex="${esc(ex.id)}">${I.info.replace('<svg','<svg width="18" height="18"')} Cómo se hace</button></div>
+   <div><button class="ico" data-a="wmv" data-i="${i}" data-d="-1" aria-label="Subir ejercicio">${I.up}</button><button class="ico" data-a="wmv" data-i="${i}" data-d="1" aria-label="Bajar ejercicio">${I.down}</button></div></div>
    <table class="sets"><thead><tr><th>Serie</th><th>Repes</th><th>Peso (kg)</th><th>Hecha</th></tr></thead><tbody>
    ${it.sets.map((s,j)=>`<tr class="${s.done?'done':''} ${s.pr?'pr':''}"><td>${s.pr?'<b class="prb" title="Récord">R</b>':j+1}</td><td><input type="number" inputmode="numeric" min="0" id="wr${i}_${j}" value="${esc(s.r)}" data-in="wr" data-i="${i}" data-j="${j}" aria-label="Repeticiones"></td>
    <td><input type="number" inputmode="decimal" min="0" step="0.5" id="wk${i}_${j}" value="${esc(s.kg)}" data-in="wkg" data-i="${i}" data-j="${j}" aria-label="Peso en kg"></td>
@@ -742,7 +749,8 @@ document.addEventListener('click',async ev=>{
   case 'addS':{const s=R.items[i].sets;s.push({...(s[s.length-1]||{r:10,kg:0})});render();break}
   case 'delS':R.items[i].sets.splice(j,1);render();break;
   case 'delI':R.items.splice(i,1);if(R.items.length)R.items[R.items.length-1].ss=false;render();break;
-  case 'mv':{const d=+el.dataset.d,k=i+d;if(k<0||k>=R.items.length)break;[R.items[i],R.items[k]]=[R.items[k],R.items[i]];render();break}
+  case 'mv':moveItem(R.items,i,+el.dataset.d);render();break;
+  case 'wmv':moveItem(S.cur.items,i,+el.dataset.d);saveCur();render();break;
   case 'pick':openModal(pickerSheet('pick'));break;
   case 'wpick':openModal(pickerSheet('wpick'));break;
   case 'pg':S.filter.g=el.dataset.g;openModal(pickerSheet(modalStack));break;
