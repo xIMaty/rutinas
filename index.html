@@ -162,9 +162,6 @@ tr.pr td input{border-color:var(--acc)}
 .clock{position:sticky;top:0;z-index:10;display:flex;align-items:baseline;justify-content:center;gap:10px;margin:-16px -16px 12px;padding:8px 16px calc(8px);background:var(--ink);color:var(--bg)}
 .clock span{font-size:13px;opacity:.75;font-weight:600}
 .clock b{font:800 30px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.02em}
-body.flash::after{content:"";position:fixed;inset:0;z-index:45;pointer-events:none;background:var(--acc);animation:fl .65s ease-out 4}
-@keyframes fl{0%{opacity:.55}100%{opacity:0}}
-@media(prefers-reduced-motion:reduce){body.flash::after{animation:none;opacity:.25}}
 .toast{position:fixed;left:50%;transform:translateX(-50%);top:16px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:60;font-weight:600}
 </style>
 </head>
@@ -600,7 +597,7 @@ function backupSheet(){
   :`<p>No has iniciado sesión: tus datos están solo en este teléfono.</p><button class="btn" data-a="login">Iniciar sesión</button>`):'<p>La nube no está configurada: tus datos están solo en este teléfono.</p>'}
   <h3 style="font-size:22px;margin:20px 0 4px">Ajustes</h3>
   <label class="row" style="font-weight:600"><input type="checkbox" id="sound" ${SET().sound?'checked':''} style="width:22px;height:22px"> Sonido al terminar el descanso</label>
-  <p class="muted" style="margin:4px 0 0">Al terminar el descanso la pantalla parpadea y el teléfono vibra en Android. iPhone no permite que las apps web vibren por su cuenta, así que ahí solo verás el parpadeo, o el sonido si lo activas.</p>
+  <p class="muted" style="margin:4px 0 0">Al terminar el descanso el teléfono vibra en Android y la barra del descanso muestra "¡Vamos!". iPhone no permite que las apps web vibren por su cuenta, así que ahí verás el aviso en la barra, o escucharás el sonido si lo activas.</p>
   <h3 style="font-size:22px;margin:20px 0 4px">Backup en archivo</h3><p class="muted">Una copia extra que puedes guardar en Archivos o iCloud Drive.</p>
   <p class="muted">${lb?'Último backup: '+esc(fmtDate(lb)):'Todavía no hiciste ningún backup.'}</p>
   <button class="btn big" data-a="export">Descargar backup</button>
@@ -710,7 +707,6 @@ let AC=null;
 function unlockAudio(){try{if(!SET().sound)return;AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch{}}
 function beep(){
   try{navigator.vibrate?.([300,150,300,150,300])}catch{}
-  document.body.classList.remove('flash');void document.body.offsetWidth;document.body.classList.add('flash');setTimeout(()=>document.body.classList.remove('flash'),2600);
   if(!SET().sound||!AC)return;
   try{const t=AC.currentTime;[0,.25,.5].forEach((d,k)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=k===2?1320:880;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.4,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.2);o.start(t+d);o.stop(t+d+.22)})}catch{}
 }
