@@ -456,7 +456,7 @@ V.entrenar=()=>{
    <div class="sp"><button class="name" data-a="info" data-ex="${esc(ex.id)}">${esc(ex.n)}</button>
    <div class="hint">${last?'Última vez: '+esc(setsText(last.sets)):'Primera vez con este ejercicio'}</div>
    ${it.sug?`<div class="sug ${it.sug.up?'up':''}"><span>${esc(it.sug.text)}</span>${it.sug.up&&!it.sugDone?`<button class="btn alt" data-a="applySug" data-i="${i}">Aplicar</button>`:''}</div>`:''}
-   ${notesFor(ex.id).slice(0,2).map(n=>`<div class="note"><span>${esc(fmtWhen(n.ts))}</span>${esc(n.text)}</div>`).join('')}
+   ${notesFor(ex.id).slice(0,2).map(n=>noteRow(n)).join('')}
    <button class="btn ghost" style="min-height:36px;padding:0" data-a="info" data-ex="${esc(ex.id)}">${I.info.replace('<svg','<svg width="18" height="18"')} Cómo se hace</button></div>
    <div><button class="ico" data-a="wmv" data-i="${i}" data-d="-1" aria-label="Subir ejercicio">${I.up}</button><button class="ico" data-a="wmv" data-i="${i}" data-d="1" aria-label="Bajar ejercicio">${I.down}</button></div></div>
    <table class="sets"><thead><tr><th>Serie</th><th>Repes</th><th>Peso (kg)</th><th>Hecha</th></tr></thead><tbody>
@@ -469,7 +469,7 @@ V.entrenar=()=>{
   </div>`}).join('')}
   <button class="btn alt big" data-a="wpick">+ Agregar ejercicio</button>
   <div class="card" style="margin-top:12px"><div class="row"><b class="sp" style="font-size:18px">Notas del entrenamiento</b><button class="btn alt" data-a="note" data-ex="">+ Nota</button></div>
-  ${S.data.notes.filter(n=>n.wid===c.id&&!n.ex).sort((a,b)=>a.ts-b.ts).map(n=>`<div class="note"><span>${esc(fmtWhen(n.ts))}</span>${esc(n.text)}</div>`).join('')||'<p class="muted" style="margin:6px 0 0">Anota cómo te sentiste, molestias o cambios. La fecha y hora se guardan solas.</p>'}</div>
+  ${S.data.notes.filter(n=>n.wid===c.id&&!n.ex).sort((a,b)=>a.ts-b.ts).map(n=>noteRow(n)).join('')||'<p class="muted" style="margin:6px 0 0">Anota cómo te sentiste, molestias o cambios. La fecha y hora se guardan solas.</p>'}</div>
   <button class="btn big acc" data-a="finish">Terminar entrenamiento</button>
   <div style="height:10px"></div><button class="btn ghost" style="width:100%" data-a="discard">Descartar sin guardar</button><div style="height:90px"></div>`;
 };
@@ -507,7 +507,7 @@ V.historial=()=>{
   ${logs.map(l=>`<div class="card log"><div class="row"><div class="sp"><h3>${esc(l.name)}</h3><div class="muted">${esc(fmtDate(l.end))} · ${fmtDur(l.end-l.start)} · ${kg(Math.round(vol(l)))} kg</div></div>
   <button class="btn ghost" data-a="openLog" data-id="${esc(l.id)}">${S.openLog===l.id?'Ocultar':'Ver'}</button></div>
   ${S.openLog===l.id?`<ul>${l.items.filter(it=>it.sets.some(s=>s.done)).map(it=>`<li><b>${esc(exById(it.ex).n)}</b>: ${esc(setsText(it.sets.filter(s=>s.done)))}${it.sets.some(s=>s.pr)?' <span class="tag pr">Récord</span>':''}</li>`).join('')}</ul>
-  ${S.data.notes.filter(n=>n.wid===l.id).sort((a,b)=>a.ts-b.ts).map(n=>`<div class="note"><span>${esc(fmtWhen(n.ts))}${n.ex?' · '+esc(exById(n.ex).n):''}</span>${esc(n.text)}</div>`).join('')}
+  ${S.data.notes.filter(n=>n.wid===l.id).sort((a,b)=>a.ts-b.ts).map(n=>noteRow(n,n.ex?exById(n.ex).n:'')).join('')}
   <div class="row" style="margin-top:8px"><span class="sp"></span><button class="btn ghost" data-a="delLog" data-id="${esc(l.id)}">Borrar</button></div>`:''}</div>`).join('')}`;
 };
 
@@ -583,7 +583,7 @@ function infoSheet(id){
     return `<h3 style="font-size:22px;margin:14px 0 4px">${useReps?'Repeticiones máximas':'Peso máximo por sesión (kg)'}</h3>${lineChart(useReps?ss.map(s=>({x:s.ts,y:s.reps})):pts,useReps?'repeticiones':'kg')}
     ${useReps?'':`<h3 style="font-size:18px;margin:10px 0 4px">Volumen por sesión</h3>${ss.slice(-6).map(s=>`<div class="bar"><span>${esc(fmtDate(s.ts))}</span><i style="width:${Math.max(4,s.vol/Math.max(...ss.slice(-6).map(x=>x.vol))*100)}%"></i><b>${esc(kg(Math.round(s.vol)))}</b></div>`).join('')}`}`})()}
   <div class="row" style="margin:16px 0 4px"><h3 class="sp" style="font-size:22px">Tus notas</h3><button class="btn alt" data-a="noteD" data-ex="${esc(e.id)}">+ Nota</button></div>
-  ${notesFor(id).map(n=>`<div class="note row" style="align-items:flex-start;flex-wrap:nowrap"><div class="sp"><span>${esc(fmtWhen(n.ts))}</span>${esc(n.text)}</div><button class="ico" data-a="delNote" data-id="${esc(n.id)}" aria-label="Borrar nota">${I.x}</button></div>`).join('')||'<p class="muted" style="margin:0">Todavía no anotaste nada sobre este ejercicio.</p>'}
+  ${notesFor(id).map(n=>noteRow(n)).join('')||'<p class="muted" style="margin:0">Todavía no anotaste nada sobre este ejercicio.</p>'}
   ${e.custom?`<div class="row" style="margin-top:14px"><button class="btn alt" data-a="editEx" data-ex="${esc(e.id)}">Editar</button><button class="btn ghost" data-a="delEx" data-ex="${esc(e.id)}">Borrar</button></div>`:''}`);
 }
 const fmtWhen=ts=>new Date(ts).toLocaleString('es-AR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -664,6 +664,7 @@ function exForm(e){
   <label class="f" for="ee">Errores comunes, uno por línea (opcional)</label><textarea id="ee" style="min-height:70px">${esc((e.e||[]).join('\n'))}</textarea>
   <div style="height:14px"></div><button class="btn big" type="submit">Guardar ejercicio</button></form>`);
 }
+const noteRow=(n,extra)=>`<div class="note row" style="align-items:flex-start;flex-wrap:nowrap"><div class="sp"><span>${esc(fmtWhen(n.ts))}${extra?' · '+esc(extra):''}</span>${esc(n.text)}</div><button class="ico" data-a="delNote" data-id="${esc(n.id)}" aria-label="Borrar nota">${I.x}</button></div>`;
 function confirmSheet(msg,act,id){return sheet('¿Seguro?',`<p>${esc(msg)}</p><div class="row"><button class="btn acc" data-a="${act}" data-id="${esc(id||'')}">Sí, borrar</button><button class="btn alt" data-a="close">Cancelar</button></div>`)}
 function finishSheet(){
   const c=S.cur,done=c.items.reduce((a,it)=>a+it.sets.filter(s=>s.done).length,0);
