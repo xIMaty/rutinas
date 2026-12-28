@@ -464,6 +464,7 @@ V.entrenar=()=>{
    <td><input type="number" inputmode="decimal" min="0" step="0.5" id="wk${i}_${j}" value="${esc(s.kg)}" data-in="wkg" data-i="${i}" data-j="${j}" aria-label="Peso en kg"></td>
    <td><button class="chk ${s.done?'on':''}" data-a="done" data-i="${i}" data-j="${j}" aria-label="Marcar serie ${j+1}" aria-pressed="${!!s.done}">${I.ok}</button></td></tr>`).join('')}
    </tbody></table>
+   <div class="row" style="margin-top:8px">${it.ss&&i<c.items.length-1?'<span class="muted">Sin descanso: sigue con el siguiente ejercicio (superserie)</span>':`<label class="muted" for="wrest${i}">Descanso</label><select id="wrest${i}" data-in="wrest" data-i="${i}" style="width:auto">${restOpts(it.rest||c.rest||90)}</select>`}</div>
    <div class="row" style="margin-top:6px;gap:4px"><button class="btn ghost" data-a="waddS" data-i="${i}">+ Serie</button>${it.sets.length?`<button class="btn ghost" data-a="wdelS" data-i="${i}">− Serie</button>`:''}<button class="btn ghost" data-a="note" data-ex="${esc(ex.id)}">+ Nota</button><span class="sp"></span><button class="ico" data-a="wdelI" data-i="${i}" aria-label="Quitar ejercicio del entrenamiento">${I.del}</button></div>
   </div>`}).join('')}
   <button class="btn alt big" data-a="wpick">+ Agregar ejercicio</button>
@@ -667,7 +668,7 @@ function confirmSheet(msg,act,id){return sheet('¿Seguro?',`<p>${esc(msg)}</p><d
 function finishSheet(){
   const c=S.cur,done=c.items.reduce((a,it)=>a+it.sets.filter(s=>s.done).length,0);
   return sheet('Terminar entrenamiento',`<p>${done?`Completaste <b>${done}</b> series en ${fmtDur(Date.now()-c.start)}.`:'Todavía no marcaste ninguna serie como hecha.'}</p>
-  ${c.rid&&S.data.routines.some(r=>r.id===c.rid)?`<label class="row" style="margin:12px 0;font-weight:600"><input type="checkbox" id="upd" checked style="width:22px;height:22px"> Guardar estos pesos y repes en la rutina para la próxima</label>`:''}
+  ${c.rid&&S.data.routines.some(r=>r.id===c.rid)?`<label class="row" style="margin:12px 0;font-weight:600"><input type="checkbox" id="upd" checked style="width:22px;height:22px"> Guardar estos pesos, repes y descansos en la rutina para la próxima</label>`:''}
   <button class="btn big acc" data-a="doFinish">Guardar entrenamiento</button><div style="height:8px"></div><button class="btn ghost" style="width:100%" data-a="close">Seguir entrenando</button>`);
 }
 
@@ -836,7 +837,7 @@ document.addEventListener('click',async ev=>{
     S.cur=null;saveCur();stopRest();closeModal();
     await put('logs',log);
     if(upd){const r=S.data.routines.find(x=>x.id===c.rid);if(r){const nr=JSON.parse(JSON.stringify(r));
-      nr.items=nr.items.map(it=>{const w=c.items.find(x=>x.ex===it.ex);if(!w)return it;return {...it,sets:w.sets.map((s,k)=>s.done?{r:+s.r||0,kg:+s.kg||0}:(it.sets[k]||{r:+s.r||0,kg:+s.kg||0}))}});
+      nr.items=nr.items.map(it=>{const w=c.items.find(x=>x.ex===it.ex);if(!w)return it;return {...it,rest:w.rest||it.rest,sets:w.sets.map((s,k)=>s.done?{r:+s.r||0,kg:+s.kg||0}:(it.sets[k]||{r:+s.r||0,kg:+s.kg||0}))}});
       for(const w of c.items)if(!nr.items.some(x=>x.ex===w.ex)&&w.sets.some(s=>s.done))nr.items.push({ex:w.ex,rest:w.rest,ss:false,sets:w.sets.filter(s=>s.done).map(s=>({r:+s.r||0,kg:+s.kg||0}))});
       nr.updated=Date.now();await put('routines',nr)}}
     toast('¡Entrenamiento guardado!');location.hash='historial';S.openLog=log.id;render();break}
@@ -862,11 +863,12 @@ document.addEventListener('input',ev=>{
   else if(k==='rbase'){const old=S.edit.rest||90,nv=+el.value;S.edit.rest=nv;let n=0;for(const it of S.edit.items)if(+it.rest===old){it.rest=nv;n++}if(n)render(),toast('Descanso actualizado en '+n+' ejercicios')}
   else if(k==='wr'){S.cur.items[i].sets[j].r=el.value===''?'':+el.value;saveCur()}
   else if(k==='wkg'){S.cur.items[i].sets[j].kg=el.value===''?'':+el.value;saveCur()}
+  else if(k==='wrest'){S.cur.items[i].rest=+el.value;saveCur()}
   else if(k==='q'){S.filter.q=el.value;$('#exgrid').innerHTML=exGrid('info')}
   else if(k==='pq'){S.filter.q=el.value;$('#pgrid').innerHTML=exGrid('add')}
   if(k==='r'||k==='kg'||k==='rest'||k==='rname')snap();
 });
-document.addEventListener('change',ev=>{if(ev.target.dataset.in==='rbase')return;if(ev.target.dataset.in==='rest'){S.edit.items[+ev.target.dataset.i].rest=+ev.target.value;snap()}});
+document.addEventListener('change',ev=>{if(ev.target.dataset.in==='rbase')return;if(ev.target.dataset.in==='rest'){S.edit.items[+ev.target.dataset.i].rest=+ev.target.value;snap()}if(ev.target.dataset.in==='wrest'&&S.cur){S.cur.items[+ev.target.dataset.i].rest=+ev.target.value;saveCur()}});
 document.addEventListener('submit',async ev=>{
   if(ev.target.id==='nf'){ev.preventDefault();
     const text=$('#nt').value.trim();if(!text)return;
