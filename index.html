@@ -350,6 +350,9 @@ function lastFor(exId){
   for(const l of logs){const it=l.items.find(i=>i.ex===exId&&i.sets.some(s=>s.done));if(it)return{log:l,sets:it.sets.filter(s=>s.done)}}
   return null;
 }
+/* peso: acepta coma o punto decimal (teclado de iPhone en Chile usa coma) */
+const pkg=v=>{v=String(v).trim().replace(',','.');if(v==='')return '';const n=parseFloat(v);return isFinite(n)&&n>=0?n:''};
+const kgIn=v=>v===''||v==null?'':String(v).replace('.',',');
 const bestKg=ex=>S.data.logs.reduce((m,l)=>{for(const it of l.items)if(it.ex===ex)for(const s of it.sets)if(s.done&&+s.kg>m)m=+s.kg;return m},0);
 function sessions(ex){
   const out=[];
@@ -422,7 +425,7 @@ function editor(){
    <div><button class="ico" data-a="mv" data-i="${i}" data-d="-1" aria-label="Subir">${I.up}</button><button class="ico" data-a="mv" data-i="${i}" data-d="1" aria-label="Bajar">${I.down}</button></div></div>
    <table class="sets"><thead><tr><th>Serie</th><th>Repes</th><th>Peso (kg)</th><th></th></tr></thead><tbody>
    ${it.sets.map((s,j)=>`<tr><td>${j+1}</td><td><input type="number" inputmode="numeric" min="0" id="r${i}_${j}" value="${esc(s.r)}" data-in="r" data-i="${i}" data-j="${j}" aria-label="Repeticiones"></td>
-   <td><input type="number" inputmode="decimal" min="0" step="0.5" id="k${i}_${j}" value="${esc(s.kg)}" data-in="kg" data-i="${i}" data-j="${j}" aria-label="Peso en kg"></td>
+   <td><input type="text" inputmode="decimal" autocomplete="off" id="k${i}_${j}" value="${esc(kgIn(s.kg))}" data-in="kg" data-i="${i}" data-j="${j}" aria-label="Peso en kg"></td>
    <td><button class="ico" data-a="delS" data-i="${i}" data-j="${j}" aria-label="Quitar serie">${I.x}</button></td></tr>`).join('')}
    </tbody></table>
    <div class="row" style="margin-top:8px"><button class="btn alt" data-a="addS" data-i="${i}">+ Serie</button>
@@ -461,7 +464,7 @@ V.entrenar=()=>{
    <div><button class="ico" data-a="wmv" data-i="${i}" data-d="-1" aria-label="Subir ejercicio">${I.up}</button><button class="ico" data-a="wmv" data-i="${i}" data-d="1" aria-label="Bajar ejercicio">${I.down}</button></div></div>
    <table class="sets"><thead><tr><th>Serie</th><th>Repes</th><th>Peso (kg)</th><th>Hecha</th></tr></thead><tbody>
    ${it.sets.map((s,j)=>`<tr class="${s.done?'done':''} ${s.pr?'pr':''}"><td>${s.pr?'<b class="prb" title="Récord">R</b>':j+1}</td><td><input type="number" inputmode="numeric" min="0" id="wr${i}_${j}" value="${esc(s.r)}" data-in="wr" data-i="${i}" data-j="${j}" aria-label="Repeticiones"></td>
-   <td><input type="number" inputmode="decimal" min="0" step="0.5" id="wk${i}_${j}" value="${esc(s.kg)}" data-in="wkg" data-i="${i}" data-j="${j}" aria-label="Peso en kg"></td>
+   <td><input type="text" inputmode="decimal" autocomplete="off" id="wk${i}_${j}" value="${esc(kgIn(s.kg))}" data-in="wkg" data-i="${i}" data-j="${j}" aria-label="Peso en kg"></td>
    <td><button class="chk ${s.done?'on':''}" data-a="done" data-i="${i}" data-j="${j}" aria-label="Marcar serie ${j+1}" aria-pressed="${!!s.done}">${I.ok}</button></td></tr>`).join('')}
    </tbody></table>
    <div class="row" style="margin-top:8px">${it.ss&&i<c.items.length-1?'<span class="muted">Sin descanso: sigue con el siguiente ejercicio (superserie)</span>':`<label class="muted" for="wrest${i}">Descanso</label><select id="wrest${i}" data-in="wrest" data-i="${i}" style="width:auto">${restOpts(it.rest||c.rest||90)}</select>`}</div>
@@ -545,7 +548,7 @@ V.progreso=()=>{
 function bodySheet(){
   const d=new Date(),v=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   return sheet('Registrar cuerpo',`<form id="bf"><label class="f" for="bd">Fecha</label><input type="date" id="bd" value="${v}" style="width:100%;min-height:44px;font-size:16px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg)">
-  <div class="bgrid">${BODY.map(([k,n,u])=>`<div><label class="f" for="b_${k}">${n} (${u})</label><input type="number" inputmode="decimal" step="0.1" min="0" id="b_${k}"></div>`).join('')}</div>
+  <div class="bgrid">${BODY.map(([k,n,u])=>`<div><label class="f" for="b_${k}">${n} (${u})</label><input type="text" inputmode="decimal" autocomplete="off" id="b_${k}"></div>`).join('')}</div>
   <p class="muted">Completa solo lo que quieras medir.</p><button class="btn big" type="submit">Guardar</button></form>`);
 }
 /* ---------- detalle de ejercicio ---------- */
@@ -861,11 +864,11 @@ document.addEventListener('input',ev=>{
   const i=+el.dataset.i,j=+el.dataset.j;
   if(k==='rname')S.edit.name=el.value;
   else if(k==='r')S.edit.items[i].sets[j].r=el.value===''?'':+el.value;
-  else if(k==='kg')S.edit.items[i].sets[j].kg=el.value===''?'':+el.value;
+  else if(k==='kg')S.edit.items[i].sets[j].kg=pkg(el.value);
   else if(k==='rest')S.edit.items[i].rest=+el.value;
   else if(k==='rbase'){const old=S.edit.rest||90,nv=+el.value;S.edit.rest=nv;let n=0;for(const it of S.edit.items)if(+it.rest===old){it.rest=nv;n++}if(n)render(),toast('Descanso actualizado en '+n+' ejercicios')}
   else if(k==='wr'){S.cur.items[i].sets[j].r=el.value===''?'':+el.value;saveCur()}
-  else if(k==='wkg'){S.cur.items[i].sets[j].kg=el.value===''?'':+el.value;saveCur()}
+  else if(k==='wkg'){S.cur.items[i].sets[j].kg=pkg(el.value);saveCur()}
   else if(k==='wrest'){S.cur.items[i].rest=+el.value;saveCur()}
   else if(k==='q'){S.filter.q=el.value;$('#exgrid').innerHTML=exGrid('info')}
   else if(k==='pq'){S.filter.q=el.value;$('#pgrid').innerHTML=exGrid('add')}
