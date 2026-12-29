@@ -647,15 +647,21 @@ function showShared(){
   <button class="btn big" data-a="doImportR">Agregar a mis rutinas</button><div style="height:8px"></div><button class="btn ghost" style="width:100%" data-a="close">No, gracias</button>`));
 }
 
+function addEx(mode,ex){
+  const target=mode==='wpick'?S.cur:S.edit;if(!target)return;
+  if(target===S.cur){target.items.push({ex,rest:S.cur.rest||90,sug:suggest(ex,[{r:10,kg:0}]),best:bestKg(ex),sets:[{r:10,kg:0,t:10,done:false},{r:10,kg:0,t:10,done:false},{r:10,kg:0,t:10,done:false}]});closeModal();saveCur();render();toast('Agregado: '+exById(ex).n);setTimeout(()=>document.querySelector('#app .item:last-of-type')?.scrollIntoView({block:'center'}),50);return}
+  target.items.push({ex,rest:target.rest||90,sets:[{r:10,kg:0},{r:10,kg:0},{r:10,kg:0}]});closeModal();render();toast('Agregado: '+exById(ex).n);
+}
 function pickerSheet(mode){
   modalStack=mode||'pick';
   return sheet('Agregar ejercicio',`<input type="search" id="pq" placeholder="Buscar en español o inglés" value="${esc(S.filter.q)}" data-in="pq">
   <div class="chips" style="margin-top:10px">${['',...GROUPS].map(g=>`<button class="chip ${S.filter.g===g?'on':''}" data-a="pg" data-g="${esc(g)}">${g||'Todos'}</button>`).join('')}</div>
-  <div class="grid" id="pgrid">${exGrid('add')}</div>`);
+  <div class="grid" id="pgrid">${exGrid('add')}</div>
+  <div class="card" style="margin-top:14px;text-align:center"><p class="muted" style="margin:0 0 8px">¿No está el ejercicio que buscas?</p><button class="btn alt" data-a="newExP">+ Crear ejercicio propio</button></div>`);
 }
-function exForm(e){
+function exForm(e,pick){
   e=e||{n:'',g:'Pecho',eq:'',s:[],e:[],video:''};
-  return sheet(e.id?'Editar ejercicio':'Ejercicio propio',`<form id="exf" data-id="${esc(e.id||'')}">
+  return sheet(e.id?'Editar ejercicio':'Ejercicio propio',`<form id="exf" data-id="${esc(e.id||'')}" ${pick?`data-pick="${esc(pick)}"`:''}>
   <label class="f" for="en">Nombre</label><input type="text" id="en" required value="${esc(e.n)}">
   <label class="f" for="eg">Grupo muscular</label><select id="eg">${GROUPS.map(g=>`<option ${g===e.g?'selected':''}>${g}</option>`).join('')}</select>
   <label class="f" for="eq">Equipo</label><input type="text" id="eq" value="${esc(e.eq)}" placeholder="Ej: Máquina, Mancuernas">
@@ -756,15 +762,11 @@ document.addEventListener('click',async ev=>{
   case 'pick':openModal(pickerSheet('pick'));break;
   case 'wpick':openModal(pickerSheet('wpick'));break;
   case 'pg':S.filter.g=el.dataset.g;openModal(pickerSheet(modalStack));break;
-  case 'add':{
-    const target=modalStack==='wpick'?S.cur:R;
-    if(target===S.cur&&S.cur){const ex=el.dataset.ex;target.items.push({ex,rest:S.cur.rest||90,sug:suggest(ex,[{r:10,kg:0}]),best:bestKg(ex),sets:[{r:10,kg:0,t:10,done:false},{r:10,kg:0,t:10,done:false},{r:10,kg:0,t:10,done:false}]});closeModal();saveCur();render();toast('Agregado: '+exById(el.dataset.ex).n);setTimeout(()=>document.querySelector('#app .item:last-of-type')?.scrollIntoView({block:'center'}),50);break}
-    if(!target)break;
-    target.items.push({ex:el.dataset.ex,rest:target.rest||90,sets:[{r:10,kg:0},{r:10,kg:0},{r:10,kg:0}].map(s=>target===S.cur?{...s,done:false}:s)});
-    closeModal();if(target===S.cur)saveCur();render();toast('Agregado: '+exById(el.dataset.ex).n);break}
+  case 'add':addEx(modalStack,el.dataset.ex);break;
   case 'info':openModal(infoSheet(el.dataset.ex));break;
   case 'g':S.filter.g=el.dataset.g;render();break;
   case 'newEx':openModal(exForm());break;
+  case 'newExP':{const m=modalStack,q=S.filter.q.trim();const f=exForm(q?{n:q.charAt(0).toUpperCase()+q.slice(1),g:'Pecho',eq:'',s:[],e:[],video:''}:null,m);openModal(f);break}
   case 'editEx':openModal(exForm(exById(el.dataset.ex)));break;
   case 'delEx':openModal(confirmSheet('Se borra el ejercicio de tu biblioteca.','doDelEx',el.dataset.ex));break;
   case 'doDelEx':await del('custom',id);closeModal();render();break;
@@ -889,7 +891,8 @@ document.addEventListener('submit',async ev=>{
   if(v&&!/^https:\/\//.test(v)){toast('El link tiene que empezar con https://');return}
   const e={id:ev.target.dataset.id||'c_'+uid(),custom:true,n:$('#en').value.trim(),g:$('#eg').value,eq:$('#eq').value.trim(),video:v,s:lines($('#es').value),e:lines($('#ee').value)};
   if(!e.n)return;
-  closeModal();await put('custom',e);render();openModal(infoSheet(e.id));
+  const pick=ev.target.dataset.pick;
+  closeModal();await put('custom',e);if(pick){addEx(pick,e.id);return}render();openModal(infoSheet(e.id));
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').innerHTML)closeModal()});
 
